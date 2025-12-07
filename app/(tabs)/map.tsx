@@ -6,28 +6,16 @@ import { useServices } from '../../context/ServicesContext';
 import { ServiceCategory } from '../../types/service';
 import Colors from '../../constants/colors';
 import { MapPin } from 'lucide-react-native';
-import SERVER from '@/config/config';
+import SERVER from '../../config/config';
 
 let MapView: any;
 let Marker: any;
-let PROVIDER_GOOGLE: any;
 
 if (Platform.OS !== 'web') {
   const MapModule = require('react-native-maps');
   MapView = MapModule.default;
   Marker = MapModule.Marker;
-  PROVIDER_GOOGLE = MapModule.PROVIDER_GOOGLE;
 }
-const categoryColors: Record<ServiceCategory, string> = {
-  carpinteria: '#8B4513',
-  pintura: '#EC4899',
-  mecanica: '#6366F1',
-  plomeria: '#06B6D4',
-  electricidad: '#F59E0B',
-  jardineria: '#10B981',
-  limpieza: '#A855F7',
-  polarizado: '#158506ff'
-};
 
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): string => {
   const R = 6371;
@@ -44,26 +32,30 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
 const MapScreen = () => {
   const router = useRouter();
   const mapRef = useRef<any>(null);
-  const { services, setSelectedService, setServices } = useServices();
+  const { services, setSelectedService, getCategoryColor } = useServices();
   const [selectedMarker, setSelectedMarker] = useState<string | null>(null);
   
   const userLocation = useMemo(() => ({ latitude: -12.0464, longitude: -77.0428 }), []);
 
-  useEffect(() => {
+  /*useEffect(() => {
     const loadServices = async () => {
       try {
         const resp = await fetch(`${SERVER}api/getAllServices`);
         const data = await resp.json();
-        const normalized = data.map((s: { category: any; latitude: any; longitude: any; }) => ({
-          ...s,
-          category: s.category,
-          location: {
-            latitude: Number(s.latitude),
-            longitude: Number(s.longitude),
-          },
-        }));
-        setServices (normalized);
-        console.log("🔄 Marcadores actualizados");
+        if (data && data.services) {
+          const normalized = data.map((s: { category: any; latitude: any; longitude: any; }) => ({
+            ...s,
+            category: s.category,
+            location: {
+              latitude: Number(s.latitude),
+              longitude: Number(s.longitude),
+            },
+          }));
+          setServices (normalized);
+          console.log("🔄 Marcadores actualizados");
+        } else {
+          console.log('❌ Error actualizando marcadores: ', data);
+        }
       } catch (err) {
         console.log("❌ Error actualizando marcadores", err);
       }
@@ -71,7 +63,7 @@ const MapScreen = () => {
     loadServices();
     const interval = setInterval(loadServices, 10000);
     return () => clearInterval(interval);
-  }, []);
+  }, []);*/
 
   const handleMarkerPress = (serviceId: string) => {
     const service = services.find(s => s.id === serviceId);
@@ -128,7 +120,6 @@ const MapScreen = () => {
           <MapView
             ref={mapRef}
             pointerEvents={selectedService ? "none" : "auto"}
-            provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
             style={styles.map}
             initialRegion={initialRegion}
             showsUserLocation
@@ -139,7 +130,7 @@ const MapScreen = () => {
                 key={service.id}
                 coordinate={{latitude: service.location.latitude, longitude: service.location.longitude}}
                 onPress={() => handleMarkerPress(service.id)}
-                pinColor={categoryColors[service.category]}
+                pinColor={getCategoryColor(service.category)}
               />
             ))}
           </MapView>
@@ -168,11 +159,11 @@ const MapScreen = () => {
                 <View
                   style={[
                     styles.webCategoryBadge,
-                    { backgroundColor: categoryColors[service.category] },
+                    { backgroundColor: getCategoryColor(service.category) },
                   ]}
                 >
                   <Text style={styles.categoryText}>
-                    {service.category.charAt(0).toUpperCase() + service.category.slice(1)}
+                    {service.categoryName || service.category}
                   </Text>
                 </View>
                 <Text style={styles.webServiceTitle}>{service.title}</Text>
@@ -201,7 +192,7 @@ const MapScreen = () => {
           selectedService={selectedService}
           onClose={() => setSelectedMarker(null)}
           onViewDetails={handleViewDetails}
-          categoryColors={categoryColors}
+          getCategoryColor={getCategoryColor}
         />
       )}
     </View>

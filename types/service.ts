@@ -1,13 +1,9 @@
-export type ServiceCategory = 
-  | 'carpinteria'
-  | 'pintura'
-  | 'mecanica'
-  | 'plomeria'
-  | 'electricidad'
-  | 'jardineria'
-  | 'limpieza'
-  | 'polarizado';
-
+export interface ServiceCategory {
+  id: string;
+  Name: string;
+  Icon: string;
+  Color: string;
+}
 
 export type ServiceStatus = 'disponible' | 'en_progreso' | 'completado';
 
@@ -15,7 +11,8 @@ export interface Service {
   location: any;
   id: string;
   title: string;
-  category: ServiceCategory;
+  category: string;
+  categoryName?: string;
   description: string;
   client: string;
   idCliente: number;
@@ -37,4 +34,9 @@ export interface WorkerStats {
   completed: number;
   rating: number;
   earnings: number;
+}
+
+export interface ApiResponse {
+  services: Service[];
+  categories: ServiceCategory[];
 }

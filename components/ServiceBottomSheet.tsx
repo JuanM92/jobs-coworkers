@@ -7,7 +7,9 @@ import {
   Animated,
 } from 'react-native';
 import { PanGestureHandler, State } from 'react-native-gesture-handler';
+import { MapPin, Calendar, Clock, DollarSign, User } from 'lucide-react-native';
 import Colors from '../constants/colors';
+import { useServices } from '../context/ServicesContext';
 
 type Service = {
   id: string;
@@ -15,21 +17,26 @@ type Service = {
   address: string;
   price: number;
   category: string;
+  categoryName?: string;
 };
 
 type Props = {
-  selectedService: Service | null;
+  selectedService: Service;
   onClose: () => void;
   onViewDetails: () => void;
-  categoryColors: Record<string, string>;
+  //categoryColors: Record<string, string>;
+  getCategoryColor?: (categoryId: string) => string;
 };
 
 export default function ServiceBottomSheet({
   selectedService,
   onClose,
   onViewDetails,
-  categoryColors,
+  getCategoryColor,
 }: Props) {
+  const { getCategoryIcon, getCategoryColor: contextGetCategoryColor } = useServices();
+  const Icon = getCategoryIcon(selectedService.category);
+  const categoryColor = getCategoryColor ? getCategoryColor(selectedService.category) : contextGetCategoryColor(selectedService.category);
   const translateY = useRef(new Animated.Value(0)).current;
   const CLOSE_THRESHOLD = 100;
 
@@ -74,23 +81,37 @@ export default function ServiceBottomSheet({
           { transform: [{ translateY }] },
         ]}
       >
-      <View style={styles.handle} />
+        <View style={styles.handle} />
         <View style={styles.sheetContent}>
-          <View
-            style={[
-              styles.categoryBadge,
-              { backgroundColor: categoryColors[selectedService.category] },
-            ]}
-          >
-            <Text style={styles.categoryText}>
-              {selectedService.category.charAt(0).toUpperCase() +
-                selectedService.category.slice(1)}
-            </Text>
+          <View style={styles.header}>
+            <View style={[styles.categoryIcon, { backgroundColor: categoryColor }]}>
+              {Icon && <Icon color={Colors.white} size={24} />}
+            </View>
+            <View style={styles.titleContainer}>
+              <Text style={styles.sheetTitle}>{selectedService.title}</Text>
+              <View
+                style={[
+                  styles.categoryBadge,
+                  { backgroundColor: categoryColor },
+                ]}
+              >
+                <Text style={styles.categoryText}>
+                  {selectedService.categoryName || 
+                    (selectedService.category.charAt(0).toUpperCase() +
+                    selectedService.category.slice(1))}
+                </Text>
+              </View>
+            </View>
           </View>
-          <Text style={styles.sheetTitle}>{selectedService.title}</Text>
-          <Text style={styles.sheetAddress}>{selectedService.address}</Text>
+          
+          <View style={styles.infoRow}>
+            <MapPin color={Colors.gray} size={16} />
+            <Text style={styles.sheetAddress}>{selectedService.address}</Text>
+          </View>
+          
           <View style={styles.sheetRow}>
             <View style={styles.priceTag}>
+              <DollarSign color={Colors.primary} size={18} />
               <Text style={styles.priceText}>${selectedService.price}</Text>
             </View>
             <TouchableOpacity style={styles.detailsButton} onPress={onViewDetails}>
@@ -130,6 +151,21 @@ const styles = StyleSheet.create({
   sheetContent: {
     padding: 20,
   },
+   header: {
+    flexDirection: 'row',
+    marginBottom: 16,
+  },
+  categoryIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+  },
+  titleContainer: {
+    flex: 1,
+  },
   categoryBadge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
@@ -147,6 +183,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.black,
     marginBottom: 8,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   sheetAddress: {
     fontSize: 14,

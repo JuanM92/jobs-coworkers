@@ -2,41 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Service } from '../types/service';
 import Colors from '../constants/colors';
-import { 
-  Hammer, 
-  Paintbrush, 
-  Wrench, 
-  Droplet, 
-  Zap, 
-  Trees, 
-  Sparkles,
-  MapPin,
-  Clock,
-  DollarSign,
-  SunDim 
-} from 'lucide-react-native';
-
-const categoryIcons = {
-  carpinteria: Hammer,
-  pintura: Paintbrush,
-  mecanica: Wrench,
-  plomeria: Droplet,
-  electricidad: Zap,
-  jardineria: Trees,
-  limpieza: Sparkles,
-  polarizado: SunDim,
-};
-
-const categoryColors = {
-  carpinteria: '#8B4513',
-  pintura: '#EC4899',
-  mecanica: '#6366F1',
-  plomeria: '#06B6D4',
-  electricidad: '#F59E0B',
-  jardineria: '#10B981',
-  limpieza: '#A855F7',
-  polarizado: '#158506ff'
-};
+import { MapPin, Clock, DollarSign } from 'lucide-react-native';
+import { useServices } from '../context/ServicesContext';
 
 const urgencyColors = {
   baja: Colors.gray,
@@ -56,8 +23,9 @@ interface ServiceCardProps {
 }
 
 export default function ServiceCard({ service, onPress }: ServiceCardProps) {
-  const Icon = categoryIcons[service.category];
-  const categoryColor = categoryColors[service.category];
+  const { getCategoryIcon, getCategoryColor } = useServices();
+  const Icon = getCategoryIcon(service.category);
+  const categoryColor = getCategoryColor(service.category);
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
